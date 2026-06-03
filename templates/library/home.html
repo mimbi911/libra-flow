@@ -1,0 +1,42 @@
+{% extends 'library/base.html' %}
+{% block title %}Welcome{% endblock %}
+{% block full_page %}
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-icon">📚</div>
+    <h1>Welcome to <span>LibraFlow</span></h1>
+    <p>A modern library management system for students and librarians. Browse thousands of books, request borrows, and manage your reading journey.</p>
+    <div class="hero-actions">
+      <a href="{% url 'register_student' %}" class="hero-card">
+        <div class="icon">🎓</div>
+        <h3>I'm a Student</h3>
+        <p>Register to search, borrow, and track books</p>
+      </a>
+      <a href="{% url 'register_librarian' %}" class="hero-card">
+        <div class="icon">👩‍💼</div>
+        <h3>I'm a Librarian</h3>
+        <p>Manage the catalogue and approve requests</p>
+      </a>
+      <a href="{% url 'login' %}" class="hero-card">
+        <div class="icon">🔐</div>
+        <h3>Already a Member?</h3>
+        <p>Login to your existing account</p>
+      </a>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <h4>🔍 Smart Search</h4>
+        <p>Search by title, author, or genre with real-time filters</p>
+      </div>
+      <div class="feature">
+        <h4>⚡ Quick Requests</h4>
+        <p>Request books online; librarians approve with one click</p>
+      </div>
+      <div class="feature">
+        <h4>💰 Fine Tracking</h4>
+        <p>Automatic daily fine calculation for overdue items</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

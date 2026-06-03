@@ -1,0 +1,98 @@
+{% extends 'library/base.html' %}
+{% block title %}Browse Books{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">📚 Browse Books</h1>
+    <p class="page-subtitle">{{ page_obj.paginator.count }} book{{ page_obj.paginator.count|pluralize }} in our catalogue</p>
+  </div>
+  {% if user.is_authenticated and user.role == 'librarian' %}
+  <a href="{% url 'add_book' %}" class="btn btn-primary">➕ Add Book</a>
+  {% endif %}
+</div>
+
+<form method="get" class="search-bar">
+  <div class="form-group" style="flex:2;">
+    <label class="form-label">Search</label>
+    {{ form.q }}
+  </div>
+  <div class="form-group">
+    <label class="form-label">Genre</label>
+    {{ form.genre }}
+  </div>
+  <div class="form-group">
+    <label class="form-label">Availability</label>
+    {{ form.availability }}
+  </div>
+  <div>
+    <button type="submit" class="btn btn-primary">🔍 Search</button>
+    {% if search_query or request.GET.genre or request.GET.availability %}
+    <a href="{% url 'book_list' %}" class="btn btn-secondary" style="margin-left:0.4rem;">✕ Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if page_obj.object_list %}
+<div class="book-grid">
+  {% for book in page_obj %}
+  <div class="book-card">
+    <div class="book-cover">📖</div>
+    <div class="book-info">
+      <div class="book-title">{{ book.title }}</div>
+      <div class="book-author">by {{ book.author }}</div>
+      <div class="book-meta">
+        {% if book.genre %}<span class="badge badge-genre">{{ book.genre.name }}</span>{% endif %}
+        {% if book.is_available %}
+          <span class="badge badge-available">✅ {{ book.available_copies }} Available</span>
+        {% else %}
+          <span class="badge badge-unavailable">❌ Unavailable</span>
+        {% endif %}
+      </div>
+      <div class="book-actions">
+        <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm btn-outline btn-outline-primary">View Details</a>
+        {% if user.is_authenticated and user.role == 'student' %}
+          {% if book.pk in existing_requests %}
+            <span class="btn btn-sm btn-secondary" style="cursor:default;">Requested</span>
+          {% elif book.is_available %}
+            <a href="{% url 'request_borrow' book.pk %}" class="btn btn-sm btn-primary">Borrow</a>
+          {% endif %}
+        {% endif %}
+        {% if user.is_authenticated and user.role == 'librarian' %}
+          <a href="{% url 'edit_book' book.pk %}" class="btn btn-sm btn-secondary">✏️ Edit</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.genre %}genre={{ request.GET.genre }}&{% endif %}page={{ page_obj.previous_page_number }}" class="page-btn">‹</a>
+  {% else %}
+    <span class="page-btn disabled">‹</span>
+  {% endif %}
+
+  {% for num in page_obj.paginator.page_range %}
+    {% if page_obj.number == num %}
+      <span class="page-btn active">{{ num }}</span>
+    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+      <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.genre %}genre={{ request.GET.genre }}&{% endif %}page={{ num }}" class="page-btn">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if page_obj.has_next %}
+    <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.genre %}genre={{ request.GET.genre }}&{% endif %}page={{ page_obj.next_page_number }}" class="page-btn">›</a>
+  {% else %}
+    <span class="page-btn disabled">›</span>
+  {% endif %}
+</div>
+
+{% else %}
+<div class="empty-state">
+  <div class="icon">🔍</div>
+  <h3>No books found</h3>
+  <p>Try adjusting your search filters</p>
+</div>
+{% endif %}
+{% endblock %}

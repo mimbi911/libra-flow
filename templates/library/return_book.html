@@ -1,0 +1,30 @@
+{% extends 'library/base.html' %}
+{% block title %}Return Book{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;margin-top:1rem;">
+  <div class="card-header"><h2 class="card-title">📥 Process Return</h2></div>
+  <div class="card-body">
+    <div style="background:var(--bg);border-radius:8px;padding:1rem;margin-bottom:1.25rem;">
+      <div><strong>Book:</strong> {{ borrow.book.title }}</div>
+      <div><strong>Student:</strong> {{ borrow.student.get_full_name }}</div>
+      <div><strong>Due Date:</strong> {{ borrow.due_date }}</div>
+      {% if borrow.is_overdue %}
+      <div style="margin-top:0.75rem;padding:0.75rem;background:#fee2e2;border-radius:8px;">
+        <strong style="color:var(--danger);">⚠️ {{ borrow.overdue_days }} day(s) overdue</strong>
+        <div style="font-size:1.3rem;font-weight:700;color:var(--danger);">Fine: UGX {{ fine }}</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">UGX 100 × {{ borrow.overdue_days }} days</div>
+      </div>
+      {% else %}
+      <div style="color:var(--success);margin-top:0.5rem;">✅ Returned on time – No fine</div>
+      {% endif %}
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-warning">📥 Confirm Return</button>
+        <a href="{% url 'manage_requests' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

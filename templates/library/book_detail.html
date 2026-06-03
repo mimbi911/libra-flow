@@ -1,0 +1,63 @@
+{% extends 'library/base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'book_list' %}">Books</a> › {{ book.title }}</div>
+
+<div class="card" style="margin-top:1rem;">
+  <div class="card-body">
+    <div class="book-detail-card">
+      <div>
+        <div class="book-cover-lg">📖</div>
+        <div style="margin-top:1rem;display:flex;flex-direction:column;gap:0.5rem;">
+          {% if book.is_available %}
+            <span class="badge badge-available" style="text-align:center;padding:0.4rem;">✅ {{ book.available_copies }} of {{ book.total_copies }} Available</span>
+          {% else %}
+            <span class="badge badge-unavailable" style="text-align:center;padding:0.4rem;">❌ Currently Unavailable</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="book-detail-info">
+        <div class="book-meta">
+          {% if book.genre %}<span class="badge badge-genre">{{ book.genre.name }}</span>{% endif %}
+        </div>
+        <h1>{{ book.title }}</h1>
+        <div class="book-detail-meta">
+          <div><strong>Author:</strong> {{ book.author }}</div>
+          {% if book.isbn %}<div><strong>ISBN:</strong> {{ book.isbn }}</div>{% endif %}
+          {% if book.publisher %}<div><strong>Publisher:</strong> {{ book.publisher }}</div>{% endif %}
+          {% if book.publication_year %}<div><strong>Year:</strong> {{ book.publication_year }}</div>{% endif %}
+          <div><strong>Total Copies:</strong> {{ book.total_copies }}</div>
+          <div><strong>Added:</strong> {{ book.added_on|date:"d M Y" }}</div>
+        </div>
+
+        {% if book.description %}
+        <div style="margin-top:1.25rem;">
+          <h3 style="font-size:0.95rem;margin-bottom:0.4rem;">About this Book</h3>
+          <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.6;">{{ book.description }}</p>
+        </div>
+        {% endif %}
+
+        <div style="margin-top:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+          {% if user.is_authenticated %}
+            {% if user.role == 'student' %}
+              {% if existing_request %}
+                <span class="btn btn-secondary">📋 Request {{ existing_request.get_status_display }}</span>
+              {% elif book.is_available %}
+                <a href="{% url 'request_borrow' book.pk %}" class="btn btn-primary">📚 Request to Borrow</a>
+              {% else %}
+                <span class="btn btn-secondary" style="cursor:default;">Currently Unavailable</span>
+              {% endif %}
+            {% elif user.role == 'librarian' %}
+              <a href="{% url 'edit_book' book.pk %}" class="btn btn-secondary">✏️ Edit Book</a>
+              <a href="{% url 'delete_book' book.pk %}" class="btn btn-danger">🗑️ Delete</a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-primary">Login to Borrow</a>
+          {% endif %}
+          <a href="{% url 'book_list' %}" class="btn btn-secondary">← Back to Books</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

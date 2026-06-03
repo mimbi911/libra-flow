@@ -1,0 +1,48 @@
+{% extends 'library/base.html' %}
+{% block title %}Manage Genres{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">🏷️ Manage Genres</h1>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1.5fr;gap:1.5rem;">
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Add New Genre</h2></div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Add Genre</button>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Existing Genres</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Books</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for genre in genres %}
+          <tr>
+            <td><strong>{{ genre.name }}</strong></td>
+            <td>{{ genre.books.count }}</td>
+            <td>
+              <form method="post" action="{% url 'delete_genre' genre.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete {{ genre.name }}?')">🗑️</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No genres yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

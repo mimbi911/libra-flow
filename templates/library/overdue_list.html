@@ -1,0 +1,37 @@
+{% extends 'library/base.html' %}
+{% block title %}Overdue Books{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">⚠️ Overdue Books</h1>
+    <p class="page-subtitle">{{ overdue_borrows|length }} overdue item(s)</p>
+  </div>
+</div>
+
+{% if overdue_borrows %}
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Student</th><th>Book</th><th>Due Date</th><th>Days Overdue</th><th>Fine (UGX)</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for borrow in overdue_borrows %}
+        <tr>
+          <td>
+            <strong>{{ borrow.student.get_full_name|default:borrow.student.username }}</strong>
+            <div style="font-size:0.75rem;color:var(--text-muted);">{{ borrow.student.email }}</div>
+          </td>
+          <td>{{ borrow.book.title }}</td>
+          <td style="color:var(--danger);">{{ borrow.due_date }}</td>
+          <td><span class="badge badge-overdue">{{ borrow.overdue_days }} days</span></td>
+          <td><strong style="color:var(--danger);">{{ borrow.current_fine }}</strong></td>
+          <td><a href="{% url 'return_book' borrow.pk %}" class="btn btn-sm btn-warning">📥 Return</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state"><div class="icon">✅</div><h3>No overdue books!</h3><p>All borrowed books are within their due dates.</p></div>
+{% endif %}
+{% endblock %}

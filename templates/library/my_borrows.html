@@ -1,0 +1,118 @@
+{% extends 'library/base.html' %}
+{% block title %}My Borrows{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">📋 My Borrows</h1>
+    <p class="page-subtitle">Track your borrowed books and fines</p>
+  </div>
+  <a href="{% url 'book_list' %}" class="btn btn-primary">📚 Browse More Books</a>
+</div>
+
+<div class="tabs">
+  <a href="#active" class="tab active" onclick="showTab(event,'active')">Active <span class="count">{{ active_borrows.count }}</span></a>
+  <a href="#pending" class="tab" onclick="showTab(event,'pending')">Pending <span class="count">{{ pending_requests.count }}</span></a>
+  <a href="#history" class="tab" onclick="showTab(event,'history')">History <span class="count">{{ history.count }}</span></a>
+</div>
+
+<div id="tab-active">
+{% if active_borrows %}
+{% for borrow in active_borrows %}
+{% if borrow.current_fine > 0 %}
+<div class="fine-alert">
+  <div style="display:flex;align-items:center;justify-content:space-between;">
+    <div>
+      <strong>⚠️ Overdue Fine – {{ borrow.book.title }}</strong>
+      <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem;">{{ borrow.overdue_days }} day(s) overdue · UGX 100/day</div>
+    </div>
+    <div class="fine-amount">UGX {{ borrow.current_fine }}</div>
+  </div>
+</div>
+{% endif %}
+{% endfor %}
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Book</th><th>Author</th><th>Approved</th><th>Due Date</th><th>Fine</th></tr></thead>
+      <tbody>
+        {% for borrow in active_borrows %}
+        <tr>
+          <td><a href="{% url 'book_detail' borrow.book.pk %}"><strong>{{ borrow.book.title }}</strong></a></td>
+          <td>{{ borrow.book.author }}</td>
+          <td>{{ borrow.approved_on|date:"d M Y"|default:"—" }}</td>
+          <td>
+            {% if borrow.due_date %}{{ borrow.due_date }}
+            {% if borrow.is_overdue %}<span class="badge badge-overdue">⚠️ Overdue</span>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td>{% if borrow.current_fine > 0 %}<strong style="color:var(--danger);">UGX {{ borrow.current_fine }}</strong>{% else %}<span style="color:var(--success);">✅ None</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state"><div class="icon">📖</div><h3>No active borrows</h3><p>You haven't borrowed any books yet.</p></div>
+{% endif %}
+</div>
+
+<div id="tab-pending" style="display:none;">
+{% if pending_requests %}
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Book</th><th>Author</th><th>Requested On</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for req in pending_requests %}
+        <tr>
+          <td><a href="{% url 'book_detail' req.book.pk %}"><strong>{{ req.book.title }}</strong></a></td>
+          <td>{{ req.book.author }}</td>
+          <td>{{ req.requested_on|date:"d M Y" }}</td>
+          <td><span class="badge badge-pending">⏳ Pending Approval</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state"><div class="icon">⏳</div><h3>No pending requests</h3></div>
+{% endif %}
+</div>
+
+<div id="tab-history" style="display:none;">
+{% if history %}
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Book</th><th>Status</th><th>Requested</th><th>Returned</th><th>Fine Charged</th></tr></thead>
+      <tbody>
+        {% for req in history %}
+        <tr>
+          <td><a href="{% url 'book_detail' req.book.pk %}"><strong>{{ req.book.title }}</strong></a></td>
+          <td><span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span></td>
+          <td>{{ req.requested_on|date:"d M Y" }}</td>
+          <td>{{ req.returned_on|date:"d M Y"|default:"—" }}</td>
+          <td>{% if req.fine_amount > 0 %}UGX {{ req.fine_amount }}{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state"><div class="icon">📚</div><h3>No history yet</h3></div>
+{% endif %}
+</div>
+
+<script>
+function showTab(e, name) {
+  e.preventDefault();
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+  document.getElementById('tab-' + name).style.display = 'block';
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  e.target.classList.add('active');
+}
+</script>
+{% endblock %}

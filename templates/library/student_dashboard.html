@@ -1,0 +1,85 @@
+{% extends 'library/base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="breadcrumb">Home</div>
+    <h1 class="page-title">My Dashboard</h1>
+    <p class="page-subtitle">Welcome back, {{ user.first_name }}!</p>
+  </div>
+  <a href="{% url 'book_list' %}" class="btn btn-primary">📚 Browse Books</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue">📖</div>
+    <div><div class="stat-value">{{ active_borrows.count }}</div><div class="stat-label">Active Borrows</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon yellow">⏳</div>
+    <div><div class="stat-value">{{ pending_count }}</div><div class="stat-label">Pending Requests</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red">💰</div>
+    <div><div class="stat-value">UGX {{ total_fines }}</div><div class="stat-label">Total Fines</div></div>
+  </div>
+</div>
+
+{% if active_borrows %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header">
+    <h2 class="card-title">📖 Currently Borrowed</h2>
+    <a href="{% url 'my_borrows' %}" class="btn btn-sm btn-secondary">View All</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Book</th><th>Author</th><th>Due Date</th><th>Status</th><th>Fine</th></tr></thead>
+      <tbody>
+        {% for borrow in active_borrows %}
+        <tr>
+          <td><strong>{{ borrow.book.title }}</strong></td>
+          <td>{{ borrow.book.author }}</td>
+          <td>
+            {% if borrow.due_date %}
+              {{ borrow.due_date }}
+              {% if borrow.is_overdue %}<span class="badge badge-overdue">⚠️ Overdue</span>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td><span class="badge badge-approved">Borrowed</span></td>
+          <td>
+            {% if borrow.current_fine > 0 %}
+              <strong style="color:var(--danger)">UGX {{ borrow.current_fine }}</strong>
+              <div style="font-size:0.75rem;color:var(--text-muted)">{{ borrow.overdue_days }} day(s) overdue</div>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">📋 Recent Activity</h2>
+    <a href="{% url 'my_borrows' %}" class="btn btn-sm btn-secondary">View All</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Book</th><th>Requested</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for req in recent_requests %}
+        <tr>
+          <td><strong>{{ req.book.title }}</strong></td>
+          <td>{{ req.requested_on|date:"d M Y" }}</td>
+          <td><span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:2rem;">No requests yet. <a href="{% url 'book_list' %}">Browse books</a> to get started!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

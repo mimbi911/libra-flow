@@ -1,0 +1,31 @@
+{% extends 'library/base.html' %}
+{% block title %}Approve Request{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'manage_requests' %}">Manage Requests</a> › Approve</div>
+<div class="card" style="max-width:520px;margin-top:1rem;">
+  <div class="card-header"><h2 class="card-title">✅ Approve Borrow Request</h2></div>
+  <div class="card-body">
+    <div style="background:var(--bg);border-radius:8px;padding:1rem;margin-bottom:1.25rem;">
+      <div style="font-size:0.8rem;color:var(--text-muted);">Student</div>
+      <strong>{{ borrow.student.get_full_name }}</strong> ({{ borrow.student.student_id }})
+      <div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-muted);">Book</div>
+      <strong>{{ borrow.book.title }}</strong> by {{ borrow.book.author }}
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group">
+        <label class="form-label">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+        {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success">✅ Approve & Issue Book</button>
+        <a href="{% url 'manage_requests' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

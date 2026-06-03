@@ -1,0 +1,18 @@
+{% extends 'library/base.html' %}
+{% block title %}Delete Book{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;margin-top:1rem;">
+  <div class="card-header"><h2 class="card-title">🗑️ Delete Book</h2></div>
+  <div class="card-body">
+    <p>Are you sure you want to delete <strong>"{{ book.title }}"</strong> by {{ book.author }}?</p>
+    <p style="color:var(--danger);font-size:0.875rem;margin-top:0.5rem;">⚠️ This action cannot be undone.</p>
+    <form method="post" style="margin-top:1.25rem;">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger">🗑️ Yes, Delete</button>
+        <a href="{% url 'book_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

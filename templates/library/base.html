@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LibraFlow{% endblock %} – Library Management</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{% url 'home' %}" class="navbar-brand">📚 <span>Libra</span>Flow</a>
+  <ul class="navbar-nav">
+    {% if user.is_authenticated %}
+      <li><a href="{% url 'book_list' %}">📖 Browse Books</a></li>
+      {% if user.role == 'student' %}
+        <li><a href="{% url 'my_borrows' %}">📋 My Borrows</a></li>
+        <li><a href="{% url 'student_dashboard' %}">🏠 Dashboard</a></li>
+      {% else %}
+        <li><a href="{% url 'librarian_dashboard' %}">🏠 Dashboard</a></li>
+        <li><a href="{% url 'manage_requests' %}">📥 Requests</a></li>
+      {% endif %}
+      <li><span class="navbar-user">{{ user.get_full_name|default:user.username }}
+        <span class="role-badge {{ user.role }}">{{ user.role }}</span></span></li>
+      <li><a href="{% url 'logout' %}" class="btn-accent">Logout</a></li>
+    {% else %}
+      <li><a href="{% url 'book_list' %}">📖 Books</a></li>
+      <li><a href="{% url 'login' %}">Login</a></li>
+      <li><a href="{% url 'register_student' %}" class="btn-accent">Register</a></li>
+    {% endif %}
+  </ul>
+</nav>
+
+{% block full_page %}
+<div class="layout">
+  {% if user.is_authenticated %}
+  <aside class="sidebar">
+    {% if user.role == 'student' %}
+    <div class="sidebar-section">
+      <div class="sidebar-label">Student Menu</div>
+      <a href="{% url 'student_dashboard' %}"><span class="sidebar-icon">🏠</span> Dashboard</a>
+      <a href="{% url 'book_list' %}"><span class="sidebar-icon">📚</span> Browse Books</a>
+      <a href="{% url 'my_borrows' %}"><span class="sidebar-icon">📋</span> My Borrows</a>
+    </div>
+    {% else %}
+    <div class="sidebar-section">
+      <div class="sidebar-label">Librarian</div>
+      <a href="{% url 'librarian_dashboard' %}"><span class="sidebar-icon">🏠</span> Dashboard</a>
+      <a href="{% url 'book_list' %}"><span class="sidebar-icon">📚</span> Browse Books</a>
+      <a href="{% url 'manage_requests' %}"><span class="sidebar-icon">📥</span> Manage Requests</a>
+      <a href="{% url 'overdue_list' %}"><span class="sidebar-icon">⚠️</span> Overdue Books</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Catalogue</div>
+      <a href="{% url 'add_book' %}"><span class="sidebar-icon">➕</span> Add Book</a>
+      <a href="{% url 'manage_genres' %}"><span class="sidebar-icon">🏷️</span> Manage Genres</a>
+    </div>
+    {% endif %}
+    <div class="sidebar-section">
+      <div class="sidebar-label">Account</div>
+      <a href="{% url 'logout' %}"><span class="sidebar-icon">🚪</span> Logout</a>
+    </div>
+  </aside>
+  {% endif %}
+
+  <main class="main-content">
+    {% if messages %}
+    <div class="messages-wrap">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">
+        {% if message.tags == 'success' %}✅{% elif message.tags == 'error' or message.tags == 'danger' %}❌{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+
+</body>
+</html>
